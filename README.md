@@ -115,3 +115,17 @@ FloodVision-AI/
 * **Pre-trained Models**: Both the **Distilled RF Student (`444 KB`)** and **Distilled K-Means Student (`41 KB`)** are tracked directly in this repository so anyone can run inference out of the box.
 * **Teacher Model Ensemble (`rf_teacher.pkl`, 224 MB)**: The 200-tree teacher ensemble exceeds GitHub's 100 MB single-file push limit and is excluded via `.gitignore`. If needed, it can be re-trained locally in 2 minutes by running `python build_notebook.py`.
 * **Full Dataset**: Available on Kaggle: [Flood Area Segmentation Dataset](https://www.kaggle.com/datasets/faizalkarim/flood-area-segmentation) (290 aerial & street flood images paired with binary masks).
+
+## ☁️ Deploy to Render (Flask production app)
+
+The repository includes a Render Blueprint at `render.yaml` for the all-in-one Flask application. This deploys the Flask UI, API, sample images, and committed student models as one web service.
+
+1. In Render, choose **New → Blueprint** and connect this GitHub repository.
+2. Select the `main` branch after the deployment changes have been merged.
+3. Review the `floodvision-ai` web service and create it.
+4. Wait for the build and deploy to finish. Render uses `/health` as the readiness check.
+5. Open the generated `https://...` Render URL. Test the four sample scenes and upload an image.
+
+The production dependency pin `scikit-learn==1.9.1` matches the version used to serialize the committed `.pkl` student models. Do not change that version without re-exporting and validating the models. The service starts with one Gunicorn worker to keep memory usage predictable on the free instance.
+
+The separate React + FastAPI implementation under `FloodVision-AI/` is retained but is not part of this single-service deployment.
