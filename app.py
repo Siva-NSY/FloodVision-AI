@@ -140,6 +140,39 @@ def compute_spatial_distribution(binary_mask: np.ndarray, flood_pixels: int, tot
         "coordinate_notice": "Note: Spatial distribution metrics reflect 2D image coordinates (pixel rows and columns), not geographic positions, ground elevations, or physical GPS coordinates."
     }
 
+@app.route("/health", methods=["GET"])
+def health():
+    """Lightweight Render readiness check for required runtime assets."""
+    required_models = [
+        "distilled_rf_student.pkl",
+        "distilled_km_student.pkl",
+    ]
+    required_samples = [
+        "sample1.jpg",
+        "sample2.jpg",
+        "sample3.jpg",
+        "sample4.jpg",
+    ]
+
+    missing_models = [
+        name for name in required_models
+        if not os.path.isfile(os.path.join(MODELS_DIR, name))
+    ]
+    missing_samples = [
+        name for name in required_samples
+        if not os.path.isfile(os.path.join(SAMPLES_DIR, name))
+    ]
+
+    ready = not missing_models and not missing_samples
+    return jsonify({
+        "status": "ok" if ready else "not_ready",
+        "models_available": not missing_models,
+        "missing_models": missing_models,
+        "samples_available": not missing_samples,
+        "missing_samples": missing_samples,
+    }), (200 if ready else 503)
+
+
 @app.route("/")
 def index():
     return render_template("index.html")
