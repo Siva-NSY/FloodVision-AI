@@ -20,7 +20,6 @@ Implements:
 import time
 import cv2
 import numpy as np
-import pandas as pd
 from typing import Tuple, Dict, Any
 
 # Pre-generate coordinate grids for 256x256 to accelerate feature extraction
@@ -173,7 +172,9 @@ def benchmark_feature_extraction(num_images: int = 40) -> Dict[str, Any]:
         "Feature Speedup": round(feature_speedup, 2)
     }
 
-def get_feature_comparison_table() -> pd.DataFrame:
+def get_feature_comparison_table():
+    # Optional reporting dependency; imported only when this table is requested.
+    import pandas as pd
     """
     Returns the comprehensive feature specification and justification table.
     """
